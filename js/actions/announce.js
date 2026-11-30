@@ -1,16 +1,15 @@
 import {A,S} from "../state.js";
-import {$,guard,toast} from "../util.js";
+import {$,guard,isStaff,toast} from "../util.js";
 import {addDoc,collection,db,deleteDoc,doc} from "../firebase.js";
 import {annMarkSeen,annSeen} from "../domain/announce.js";
-import {annSheet,composeHtml} from "../views/announce.js";
+import {composeHtml} from "../views/announce.js";
 import {md} from "../ui/markdown.js";
 import {open_} from "../ui/render.js";
-const show=()=>open_(annSheet(),show);
 const ta=()=>$('#annB');
 const live=()=>{const t=ta(),p=$('#annPv');if(p)p.innerHTML=t.value.trim()?md(t.value):'<span class="mut">Your message appears here.</span>'};
 function put(a,b,ph){const t=ta(),s=t.selectionStart,e=t.selectionEnd,v=t.value,sel=v.slice(s,e)||ph;t.value=v.slice(0,s)+a+sel+b+v.slice(e);t.focus();t.selectionStart=s+a.length;t.selectionEnd=s+a.length+sel.length;live()}
 Object.assign(A,{
- annOpen:()=>{S._annPrev=annSeen();annMarkSeen();show();A.r()},
+ annOpen:()=>{if(isStaff())S.tab='ann';else S.ptab='news';A.r()},
  annCompose:()=>open_(composeHtml()),
  annLive:live,
  mdIns:k=>{if(k==='b')put('**','**','bold text');else if(k==='i')put('*','*','italic text');

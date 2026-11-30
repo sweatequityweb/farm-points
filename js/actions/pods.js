@@ -1,3 +1,4 @@
+import {cleanMessenger} from "../domain/privacy.js";
 import {natCmp,parseIds,roleName,runBatch,winLabel} from "../domain/pods.js";
 import {pts} from "../domain/points.js";
 import {db,deleteDoc,deleteField,doc,setDoc,updateDoc,writeBatch} from "../firebase.js";
@@ -33,26 +34,24 @@ Object.assign(A,{
    const ops=Object.entries(S.holders).filter(([k,v])=>v.roleId===id).map(([k])=>b=>b.delete(doc(db,'roleHolders',k)));ops.push(b=>b.set(doc(db,'config','program'),{roles:(S.cfg.roles||[]).filter(x=>x.id!==id)},{merge:true}));await runBatch(ops);toast('Role deleted')}),
  setHolder:guard(async(id,pod,hh)=>{const k=id+'_'+pod;if(!hh){await deleteDoc(doc(db,'roleHolders',k));toast('Role cleared')}else{await setDoc(doc(db,'roleHolders',k),{roleId:id,pod:String(pod),hhId:hh});toast(hh+' is now '+roleName(id)+' for Pod '+pod)}}),
  /* ----- parents ----- */
- contactModal(){const id=S.profile.householdId,h=S.hh[id]||{},c=S.myContact||{},em=c.masterEmail||h.masterEmail||'',ph=c.contactNumber||h.contactNumber||'';
-   open_(`<h2>My contact details</h2><p class="mut">Only your podmates see these, and only if you share them.</p><label>Mobile number</label><input id="cN" type="tel" inputmode="tel" value="${esc(ph)}" placeholder="09XXXXXXXXX"><label>Email</label><input id="cE" type="email" inputmode="email" value="${esc(em)}" placeholder="name@example.com"><div class="row" style="margin-top:14px"><button onclick="A.saveMyContact()">Save</button><button class="ghost" onclick="A.close()">Cancel</button></div>`)},
+ contactModal(){const id=S.profile.householdId,h=S.hh[id]||{},c=S.myContact||{},d=S._cdraft;S._cdraft=null;
+   const em=d?d.e:(c.masterEmail||h.masterEmail||''),ph=d?d.n:(c.contactNumber||h.contactNumber||''),ms=d?d.m:(c.messenger||'');
+   open_(`<h2>My contact details</h2><p class="mut">Only what you switch on in “What your pod can see” is shown to your podmates.</p><label for="cN">Mobile number</label><input id="cN" type="tel" inputmode="tel" value="${esc(ph)}" placeholder="09XXXXXXXXX"><label for="cE">Email</label><input id="cE" type="email" inputmode="email" value="${esc(em)}" placeholder="name@example.com"><label for="cM">Messenger link</label><input id="cM" type="url" inputmode="url" value="${esc(ms)}" placeholder="m.me/yourname"><button type="button" class="text" style="min-height:44px" onclick="A.msgHow(1)">How do I find my link?</button><div class="row" style="margin-top:14px"><button onclick="A.saveMyContact()">Save</button><button class="ghost" onclick="A.close()">Cancel</button></div>`)},
  saveMyContact:guard(async()=>{if(isStaff())return;const id=S.profile.householdId,pod=S.hh[id]?.pod;if(!pod)return toast('You are not in a pod yet');
-   const ph=$('#cN').value.trim().replace(/[\s-]/g,''),em=$('#cE').value.trim().toLowerCase();
+   const ph=$('#cN').value.trim().replace(/[\s-]/g,''),em=$('#cE').value.trim().toLowerCase(),raw=$('#cM').value.trim(),ms=cleanMessenger(raw);
    if(ph&&!/^(\+?\d{7,15}|09\d{9})$/.test(ph))return toast('Check the mobile number');
    if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return toast('Check the email address');
-   if(!ph&&!em)return toast('Add a phone number or an email');
-   if(S.myContact)await updateDoc(doc(db,'contacts',id),{contactNumber:ph,masterEmail:em});
-   else await setDoc(doc(db,'contacts',id),{contactNumber:ph,masterEmail:em,pod:String(pod),shared:false});
-   A.close();toast('Contact details saved')}),
+   if(raw&&!ms)return toast('That is not a Messenger link. Tap “How do I find my link?”');
+   if(!ph&&!em&&!ms)return toast('Add a phone number, an email or a Messenger link');
+   if(S.myContact)await updateDoc(doc(db,'contacts',id),{contactNumber:ph,masterEmail:em,messenger:ms});
+   else await setDoc(doc(db,'contacts',id),{contactNumber:ph,masterEmail:em,messenger:ms,pod:String(pod)});
+   A.close();toast('Saved')}),
  shareContact:guard(async v=>{if(isStaff())return;const id=S.profile.householdId,pod=S.hh[id]?.pod;if(!pod)return toast('You are not in a pod yet');
-   const h=S.hh[id]||{},c=S.myContact||{},em=c.masterEmail||h.masterEmail||'',ph=c.contactNumber||h.contactNumber||'';
-   if(!em&&!ph)return toast('Add your phone or email first');
    const b=writeBatch(db),now=Date.now();
-   if(S.myContact)b.update(doc(db,'contacts',id),{shared:v});
-   else b.set(doc(db,'contacts',id),{contactNumber:ph,masterEmail:em,pod:String(pod),shared:v});
+   if(S.myContact)b.update(doc(db,'contacts',id),{'vis.num':v,'vis.email':v,'vis.msg':v});else b.set(doc(db,'contacts',id),{pod:String(pod),vis:{num:v,email:v,msg:v}});
    if(v)S.reqTo.filter(r=>r.type==='contact'&&r.status==='pending'&&String(r.pod)===String(pod)).forEach(r=>b.update(doc(db,'requests',r.id),{status:'accepted',updatedAt:now}));
    await b.commit();toast(v?'Your contact details are now shared with your pod':'You stopped sharing your contact details')}),
- sharePoints:guard(async v=>{if(isStaff())return;const id=S.profile.householdId,pod=S.hh[id]?.pod;if(!pod)return toast('You are not in a pod yet');const p=pts(id);
-   if(S.myPp)await updateDoc(doc(db,'podpoints',id),{shown:v,points:p});else await setDoc(doc(db,'podpoints',id),{pod:String(pod),shown:v,points:p});toast(v?'Your points are now visible to your pod':'Your points are hidden')}),
+ sharePoints:v=>A.setVis('pts',v),
  askContact:guard(async to=>{if(isStaff())return;const id=S.profile.householdId,pod=String(S.hh[id]?.pod||''),rid='contact_'+id+'_'+to,ex=S.reqFrom.find(r=>r.id===rid),now=Date.now();
    if(ex&&ex.status==='pending')return toast('You already asked');
    if(ex)await updateDoc(doc(db,'requests',rid),{status:'pending',updatedAt:now});else await setDoc(doc(db,'requests',rid),{type:'contact',pod,fromHh:id,toHh:to,status:'pending',createdAt:now,updatedAt:now});toast('Request sent')}),

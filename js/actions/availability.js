@@ -7,7 +7,7 @@ const setBtn=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',
 async function applySlots(id,g,pred,mode){const bs=[...g.querySelectorAll('.slot')],prev=bs.map(b=>b.classList.contains('on')),tg=bs.filter(pred),
   all=tg.every(b=>b.classList.contains('on'));tg.forEach(b=>setBtn(b,typeof mode==='function'?mode(b):mode??!all));
   const av=[...g.querySelectorAll('.slot.on')].map(b=>b.dataset.k),s=g.parentElement.querySelector('.sgs');if(s)s.textContent=availText(av);
-  try{await updateDoc(doc(db,'households',id),{availability:av})}catch(e){console.error(e);bs.forEach((b,i)=>setBtn(b,prev[i]));if(s)s.textContent=availText(bs.filter((b,i)=>prev[i]).map(b=>b.dataset.k));toast('Could not save: '+(e.code||e.message))}}
+  try{await updateDoc(doc(db,'households',id),{availability:av,availManualAt:Date.now(),availAuto:false})}catch(e){console.error(e);bs.forEach((b,i)=>setBtn(b,prev[i]));if(s)s.textContent=availText(bs.filter((b,i)=>prev[i]).map(b=>b.dataset.k));toast('Could not save: '+(e.code||e.message))}}
 const gridOf=el=>el.closest('.slotw').querySelector('.slotg');
 Object.assign(A,{
  toggleSlot:(id,btn)=>applySlots(id,gridOf(btn),b=>b===btn),

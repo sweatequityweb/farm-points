@@ -1,3 +1,5 @@
+import {effAvail} from "../domain/avail.js";
+import {availChips} from "../domain/pods.js";
 import {S} from "../state.js";
 import {$,esc,fmtT,inYear,pad,yLabel,yearOver} from "../util.js";
 import {paceInfo} from "../domain/pace.js";
@@ -16,6 +18,7 @@ function clockBlock(open){
   if(yearOver())return btn('','CLOCK IN','Simulan ang trabaho','',1)+`<p class="mut cnote">The ${yLabel(S.cfg.currentYear)} year has ended. The new year hasn't started yet.</p>`;
   if(open)return`<div class="working"><div class="mut">Working since ${fmtT(open)}</div><div id="tm" class="timer">0:00:00</div><div class="mut" id="tmh"></div></div>${btn('out','CLOCK OUT','Tapusin ang trabaho','A.clockOutModal()')}${Date.now()-new Date(open)<3e5?`<button class="text" style="width:100%" onclick="A.cancelIn()">Tapped by mistake? Cancel</button>`:''}`;
   return inWin()?btn('','CLOCK IN','Simulan ang trabaho',"FX.play('celebrate',this);A.clockIn()"):btn('','CLOCK IN','Simulan ang trabaho','',1)+`<p class="mut cnote">Clock-in is open ${S.cfg.clockOpen} to ${S.cfg.clockClose}</p>`}
+function usualCard(id){const ea=effAvail(id);return ea.slots.length?`<div class="card"><h2>Your usual work days</h2><div class="row" style="gap:6px;flex-wrap:wrap">${availChips(ea.slots)}</div><p class="mut" style="margin:8px 0 0">${ea.auto?'This follows your last '+ea.n+' approved work days, so it changes by itself when your routine changes.':'Set by the Farm Liaison.'}</p></div>`:''}
 function homeView(){const id=S.profile.householdId,h=S.hh[id]||{},p=pts(id),t=target(h),pi=paceInfo(h,p),open=S.profile.activeClockIn,C=2*Math.PI*88,frac=Math.min(p/Math.max(t,1),1),
   left=Math.max(0,t-p),days=Math.ceil(left/(S.cfg.pointsPerDay||8)),mine=S.att.filter(inYear).sort((a,b)=>b.timeIn>a.timeIn?1:-1),
   outPts=S.att.filter(a=>a.status==='approved'&&!inYear(a)).reduce((s,a)=>s+(a.points||0),0);
@@ -26,6 +29,6 @@ function homeView(){const id=S.profile.householdId,h=S.hh[id]||{},p=pts(id),t=ta
   ${outPts?`<p class="mut" style="color:var(--pend);margin:0 0 8px">${outPts} approved point(s) fall outside the program year and are not counted.</p>`:''}
   ${clockBlock(open)}
   <p class="mut cnote">Your clock-in and your points stay together here.</p></div>
-  ${paceCard(pi,id,h)}${annPreview()}${farmCard()}${plantCard(id)}<div class="card"><h2>History</h2>${mine.length?mine.map(a=>logHtml(a)).join(''):'<p class="mut">No logs yet. Tap Clock in when you start work.</p>'}</div>${pastHtml(id)}`;
+  ${paceCard(pi,id,h)}${usualCard(id)}${annPreview()}${farmCard()}${plantCard(id)}<div class="card"><h2>History</h2>${mine.length?mine.map(a=>logHtml(a)).join(''):'<p class="mut">No logs yet. Tap Clock in when you start work.</p>'}</div>${pastHtml(id)}`;
   if(open){const tick=()=>{const s=Math.max(0,Math.floor((Date.now()-new Date(open))/1000));$('#tm').textContent=`${Math.floor(s/3600)}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;$('#tmh').textContent=s>=7200?'2-hour minimum reached':'Counts for points after 2 hours'};tick();S.timer=setInterval(tick,1000)}}
 export {homeView};

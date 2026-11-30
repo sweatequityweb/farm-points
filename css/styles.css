@@ -194,3 +194,24 @@ body:not(.elder) nav button{flex:1 0 56px;padding-left:2px;padding-right:2px}
 .md li{margin:2px 0}.md li>p{margin:0}
 .rb,body.elder .rb{width:44px;height:44px;min-height:44px;border-radius:50%}
 @media(min-width:760px){body:not(.elder) nav button .l{font-size:13px;letter-spacing:0}}
+/* Notices tab: pulsing number inside the tab bar */
+nav button.pulse .badge{background:#e41e3f;border:2px solid #fff;min-width:20px;height:20px;line-height:16px;top:-8px;right:-14px;font-weight:700;animation:bpulse 1.8s ease-out infinite}
+nav button.pulse .ni svg{animation:bring 3.6s ease-in-out infinite;transform-origin:50% 8%}
+.card.ann{background:#fff}.card.ann.new{background:#fff8ec;border-left:4px solid #ffb74d}.newtag{color:#c62828}
+#ver{text-align:center;color:#9aa09a;font-size:11px;padding:4px 0 18px}
+@media(prefers-reduced-motion:reduce){nav button.pulse .badge,nav button.pulse .ni svg{animation:none!important}}
+@keyframes npulse{0%{box-shadow:0 0 0 0 rgba(228,30,63,.6);transform:scale(1)}12%{transform:scale(1.18)}26%{transform:scale(1)}100%{box-shadow:0 0 0 6px rgba(228,30,63,0)}}
+nav{padding-top:4px}
+nav button.pulse .badge{top:-4px;animation:npulse 1.8s ease-out infinite}
+/* ===== privacy switches, auto badges, Messenger how-to ===== */
+.sw,body.elder .sw{flex:none;width:58px;height:34px;min-height:34px;padding:0;border-radius:17px;background:#cfd4d0;position:relative;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.sw.on{background:#2e7d32}.sw.on i{transform:translateX(24px)}
+.swrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line);color:var(--txt);font-size:15px}
+.swi{flex:none;width:26px;height:26px;min-height:26px;margin-top:2px}
+.chip.auto{background:#e8eaf6;color:#3949ab}.chip svg{vertical-align:-3px;margin-right:2px}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:4px;background:#d0d5d0;transition:width .2s}.dots i.on{background:var(--pri);width:22px}
+.lk{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;background:#eef3ee;color:var(--pri-d);text-decoration:none;font-weight:500;overflow-wrap:anywhere}
+.lk.msg{background:#e7f1ff;color:#0866ff}
+
+.sw.on,body.elder .sw.on{background:#2e7d32}

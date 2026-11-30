@@ -1,4 +1,6 @@
+import {changeRequestsCard} from "./account.js";
 import {annTab} from "./announce.js";
+import {annUnread} from "../domain/announce.js";
 import {standing} from "../domain/pace.js";
 import {availText,ctc,legacyPods,podChip,podNums,roleChips,winChip} from "../domain/pods.js";
 import {hhName,target} from "../domain/points.js";
@@ -19,12 +21,13 @@ function staffView(){
   const pendL=S.att.filter(a=>a.status==='pending').sort((a,b)=>a.timeIn>b.timeIn?1:-1);
   const pendU=S.users.filter(u=>u.status==='pending');
   const n=pendL.length+pendU.length,adm=S.role==='admin';
-  const tabs=adm?[['dash','Dashboard','dash'],['approvals','Approvals','check',n],['households','Households','people'],['history','History','history'],['ann','Announce','campaign'],['farm','Farm','eco',0,1],['users','Users','person',0,1],['settings','Settings','tune',0,1]]:[['approvals','Approvals','check',n],['households','Households','people'],['farm','Farm','eco'],['history','History','history'],['ann','Announce','campaign']];
+  const tabs=adm?[['dash','Dashboard','dash'],['approvals','Approvals','check',n],['households','Households','people'],['history','History','history'],['ann','Notices','bell',annUnread()],['farm','Farm','eco',0,1],['users','Users','person',0,1],['settings','Settings','tune',0,1]]:[['approvals','Approvals','check',n],['households','Households','people'],['farm','Farm','eco'],['history','History','history'],['ann','Notices','bell',annUnread()]];
   if(!tabs.some(t=>t[0]===S.tab))S.tab=adm?'dash':'approvals';
-  $('#nav').innerHTML=tabs.map(([k,l,i,b,sec])=>navBtn(l,i,S.tab===k,`S_.tab='${k}';A.r()`,b,sec?'sec':'')).join('')+(adm?navBtn('More','more',tabs.some(t=>t[4]&&t[0]===S.tab),'A.moreMenu()',0,'more'):'');
+  $('#nav').innerHTML=tabs.map(([k,l,i,b,sec])=>navBtn(l,i,S.tab===k,`S_.tab='${k}';A.r()`,b,(sec?'sec':'')+(k==='ann'&&b?' pulse':''))).join('')+(adm?navBtn('More','more',tabs.some(t=>t[4]&&t[0]===S.tab),'A.moreMenu()',0,'more'):'');
   let h='';
   if(S.tab==='approvals'){
     h+=`<div class="row sp" style="margin-bottom:12px"><h2 style="margin:0">${n?n+' waiting for review':'All caught up'}</h2><span class="row"><button class="ghost" onclick="A.buyoutModal()">Buy-out</button><button onclick="A.manualModal()">+ Add log</button></span></div>`;
+    h+=changeRequestsCard();
     if(pendU.length)h+=`<div class="card"><h2>Households requesting access</h2>${pendU.map(u=>userRow(u)).join('')}</div>`;
     h+=`<div class="card"><h2>Pending logs</h2>${pendL.length?pendL.map(a=>logHtml(a,{hh:1,actions:`<div class="row" style="margin-top:8px"><button class="sm" onclick="A.approve('${a.id}')">Approve</button><button class="sm ghost" onclick="A.setStatus('${a.id}','voided')">Void</button></div>`})).join(''):'<p class="mut">No pending logs.</p>'}</div>`;
   }else if(S.tab==='households'){
