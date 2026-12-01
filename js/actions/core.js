@@ -1,10 +1,11 @@
+import {dayLog,logId} from "../domain/daylog.js";
 import {closeModal} from "../ui/nav.js";
 import {inApp} from "../ui/inapp.js";
 import {DEF} from "../config.js";
 import {allLogs,findLog} from "../domain/commander.js";
 import {standing} from "../domain/pace.js";
 import {guestBonus,pts,target} from "../domain/points.js";
-import {GoogleAuthProvider,addDoc,auth,collection,db,deleteDoc,deleteField,doc,getDocs,setDoc,signInWithEmailAndPassword,signInWithPopup,signOut,updateDoc,writeBatch} from "../firebase.js";
+import {GoogleAuthProvider,addDoc,auth,collection,db,deleteDoc,deleteField,doc,getDoc,getDocs,setDoc,signInWithEmailAndPassword,signInWithPopup,signOut,updateDoc,writeBatch} from "../firebase.js";
 import {hhModal,manualModal} from "../modals/staff-modals.js";
 import {A,S} from "../state.js";
 import {open_,render} from "../ui/render.js";
@@ -19,12 +20,28 @@ Object.assign(A,{
   claim:guard(async()=>{const id=S.claimSel;if(!id)return toast('Choose your household');
     await setDoc(doc(db,'users',S.user.uid),{email:S.user.email.toLowerCase(),role:'parent',householdId:id,status:S.cfg.autoLink?'active':'pending'})}),
   cancelClaim:guard(async()=>{await deleteDoc(doc(db,'users',S.user.uid))}),
-  clockIn:guard(async()=>{if(yearOver())return toast('The program year has ended');if(!inWin())return toast('Clock-in is closed right now');await updateDoc(doc(db,'users',S.user.uid),{activeClockIn:new Date().toISOString()});toast('Clocked in')}),
-  clockOutModal:()=>open_(`<h2>Clock out</h2><p class="mut">Worked ${hrs((Date.now()-new Date(S.profile.activeClockIn))/36e5)}</p><label>What did you work on?</label><input id="cn" placeholder="e.g. Weeding"><label>How many people worked today, including you?</label><div class="row" style="flex-wrap:nowrap;justify-content:center"><button type="button" class="ghost" style="width:56px;padding:0;font-size:24px" aria-label="One less" onclick="A.step('cg',-1)">\u2212</button><input id="cg" type="number" min="1" max="${S.cfg.maxGuests+1}" inputmode="numeric" value="1" style="text-align:center;font-size:22px;width:80px;flex:none" oninput="A.pplHint()"><button type="button" class="ghost" style="width:56px;padding:0;font-size:24px" aria-label="One more" onclick="A.step('cg',1)">+</button></div><p id="cgh" class="mut" style="text-align:center;margin:6px 0 0">Just you</p><label>Who came with you? (optional)</label><input id="cgn" placeholder="e.g. Ate Mila, Jun"><div class="row" style="margin-top:14px"><button class="red" onclick="FX.play('burst',this);A.clockOut()">Clock out and submit</button><button class="ghost" onclick="A.close()">Keep working</button></div>`),
-  clockOut:guard(async()=>{
-    const tin=new Date(S.profile.activeClockIn),tout=new Date(),dur=Math.round((tout-tin)/36e3)/100;
-    await addDoc(collection(db,'attendance'),{hhId:S.profile.householdId,pod:S.hh[S.profile.householdId]?.pod||'',date:ymd(tin),timeIn:tin.toISOString(),timeOut:tout.toISOString(),durationHours:dur,note:$('#cn').value.trim(),guests:Math.min(Math.max((parseInt($('#cg').value)||1)-1,0),S.cfg.maxGuests),guestNames:($('#cgn').value||'').trim().slice(0,150),status:'pending',points:0,loggedBy:S.user.uid,approvedBy:''});
-    await updateDoc(doc(db,'users',S.user.uid),{activeClockIn:null});A.close();toast('Submitted for approval')}),
+  clockIn:guard(async()=>{if(S._clk)return;if(yearOver())return toast('The program year has ended');if(!inWin())return toast('Clock-in is closed right now');
+    const hh=S.profile.householdId,d=ymd(new Date()),ex=dayLog(hh,d);
+    if(ex)return toast('Your household already has a work log for today. One log per day.');
+    S._clk=true;try{await updateDoc(doc(db,'users',S.user.uid),{activeClockIn:new Date().toISOString()});toast('Clocked in')}finally{S._clk=false}}),
+  clockOutModal:()=>open_(`<h2>Clock out</h2><p class="mut">Worked ${hrs((Date.now()-new Date(S.profile.activeClockIn))/36e5)}</p><label for="cn">What did you work on?</label><input id="cn" placeholder="e.g. Weeding">
+  <div class="guestbox"><b>Did you bring anyone to the farm?</b><p class="mut" style="margin:4px 0 8px">Each person you bring earns your household <b>+${S.cfg.guestPoints} points</b>. Count people who are <b>not in another household of this program</b>: relatives who live elsewhere, friends, neighbors, or experts you invited. One person can be credited to <b>one household only</b>.</p>
+  <div class="row" style="flex-wrap:nowrap;justify-content:center"><button type="button" class="ghost" style="width:56px;padding:0;font-size:24px" aria-label="One less guest" onclick="A.step('cg',-1)">\u2212</button><input id="cg" type="number" min="0" max="${S.cfg.maxGuests}" inputmode="numeric" value="0" style="text-align:center;font-size:22px;width:80px;flex:none" oninput="A.pplHint()"><button type="button" class="ghost" style="width:56px;padding:0;font-size:24px" aria-label="One more guest" onclick="A.step('cg',1)">+</button></div>
+  <p id="cgh" class="mut" style="text-align:center;margin:6px 0 0">No guests</p><label for="cgn">Their names (needed if you brought anyone)</label><input id="cgn" maxlength="150" placeholder="e.g. Ate Mila, Jun"></div>
+  <div class="row" style="margin-top:14px"><button class="red" onclick="FX.play('burst',this);A.clockOut()">Clock out and submit</button><button class="ghost" onclick="A.close()">Keep working</button></div>`),
+  clockOut:guard(async()=>{if(S._clk)return;
+    const hh=S.profile.householdId,tin=new Date(S.profile.activeClockIn),tout=new Date(),dur=Math.round((tout-tin)/36e3)/100,date=ymd(tin),id=logId(hh,date),
+      guests=Math.min(Math.max(parseInt($('#cg').value)||0,0),S.cfg.maxGuests),gn=($('#cgn').value||'').trim().slice(0,150);
+    if(guests>0&&!gn)return toast('Write the names of the people you brought');
+    const done=async m=>{await updateDoc(doc(db,'users',S.user.uid),{activeClockIn:null});A.close();toast(m)};
+    if(!id||dayLog(hh,date))return done('Your household already has a log for that day. Nothing was added.');
+    S._clk=true;
+    try{await setDoc(doc(db,'attendance',id),{hhId:hh,pod:S.hh[hh]?.pod||'',date,timeIn:tin.toISOString(),timeOut:tout.toISOString(),durationHours:dur,note:$('#cn').value.trim(),guests,guestNames:gn,status:'pending',points:0,loggedBy:S.user.uid,approvedBy:''});
+      await done('Submitted for approval')}
+    catch(e){/* the id already exists = this log was already saved (a repeated tap or a slow connection). Confirm with the server before treating it as a duplicate. */
+      let there=false;try{there=(await getDoc(doc(db,'attendance',id))).exists()}catch(_){}
+      if(there)return done('Already submitted. No duplicate was created.');throw e}
+    finally{S._clk=false}}),
   _approve:guard(async id=>{
     const l=findLog(id),ppd=S.cfg.pointsPerDay;let p=l.durationHours>=2?ppd:0,why='This log is under 2 hours.';
     if(!inYear(l)&&!confirm('This log is dated outside the program year, so it will not count toward the household total. Approve anyway?'))return;
@@ -42,6 +59,7 @@ Object.assign(A,{
     const hh=$('#mH').value,i=new Date($('#mI').value),o=new Date($('#mO').value);
     if(isNaN(i)||isNaN(o)||o<=i)return toast('Time out must be after time in');
     const dur=Math.round((o-i)/36e3)/100,ok=$('#mA').checked;let p=0;const g=Math.min(Math.max((+$('#mG').value||1)-1,0),S.cfg.maxGuests);
+    {const dd=dayLog(hh,ymd(i));if(dd&&dd.kind!=='buyout'&&!confirm('This household already has a log on '+ymd(i)+'. Only one log per day is normal. Add another anyway?'))return}
     if(!inRange(ymd(i),S.cfg.yearStart,S.cfg.yearEnd)&&!confirm('This date is outside the program year, so it will not count toward the household total. Save anyway?'))return;
     if(ok&&dur>=2&&!S.att.some(x=>x.hhId===hh&&x.date===ymd(i)&&x.status==='approved'&&x.points>0))p=S.cfg.pointsPerDay+g*S.cfg.guestPoints;
     await addDoc(collection(db,'attendance'),{hhId:hh,pod:S.hh[hh]?.pod||'',date:ymd(i),timeIn:i.toISOString(),timeOut:o.toISOString(),durationHours:dur,note:$('#mN').value.trim(),guests:g,status:ok?'approved':'pending',points:p,loggedBy:S.user.uid,approvedBy:ok?S.user.email:''});

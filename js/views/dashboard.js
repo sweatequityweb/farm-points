@@ -10,11 +10,11 @@ import {histData} from "./history.js";
 import {paceDash} from "./pace.js";
 import {kpi} from "./years.js";
 function dashView(){const c=S.cfg,sm=summarize(yearRows(c.yearStart,c.yearEnd)),st=calcStats(),now=new Date(),cur=c.currentYear,open=cur&&!c.yearEnd;
-  const pendL=S.att.filter(a=>a.status==='pending').length,pendU=S.users.filter(u=>u.status==='pending').length,pendC=S.plant.filter(p=>p.status==='pending').length,unplaced=Object.values(S.hh).filter(h=>!h.pod).length;
+  const pendL=S.att.filter(a=>a.status==='pending').length,pendU=S.users.filter(u=>u.status==='pending').length,unplaced=Object.values(S.hh).filter(h=>!h.pod).length;
   const cutoff=ymd(new Date(now.getTime()-30*864e5)),inactive=open&&c.yearStart&&c.yearStart<=cutoff?Object.keys(S.hh).filter(id=>!S.att.some(a=>a.hhId===id&&a.status==='approved'&&a.kind!=='buyout'&&a.date>=cutoff)).length:0;
   const H=sm.households||1;
-  const pendH=pendingChanges().length,need=[[pendL,'Logs waiting for approval','approvals'],[pendU,'Households requesting access','approvals'],[pendH,'Household change requests','approvals'],[pendC,'Crops to check','farm'],[unplaced,'Households without a pod','households'],[inactive,'No work day in the last 30 days','households']].filter(x=>x[0]>0);
-  const recent=histData({t:{att:true,plant:true,harv:true},hh:'all',yr:'year',st:'all',plain:true}).slice(0,6);
+  const pendH=pendingChanges().length,need=[[pendL,'Logs waiting for approval','approvals'],[pendU,'Households requesting access','approvals'],[pendH,'Household change requests','approvals'],[unplaced,'Households without a pod','households'],[inactive,'No work day in the last 30 days','households']].filter(x=>x[0]>0);
+  const recent=histData({t:{att:true,harv:true},hh:'all',yr:'year',st:'all',plain:true}).slice(0,6);
   return `<div class="row sp" style="margin:4px 0 14px"><div><div class="mut">Program year</div><div style="font-size:26px;font-weight:500;color:var(--pri-d)">${cur?yLabel(cur):'Not started'}</div></div><span class="chip ${open?'approved':'pending'}">${open?'Open':cur?'Ended':'No year'}</span></div>
   <div class="dgrid"><div class="card"><h2>Overview</h2><div class="kpi"><div><b>${sm.points}</b>points earned</div><div><b>${sm.workDays}</b>work days</div><div><b>${sm.hours}</b>hours worked</div><div><b>${sm.active}/${sm.households}</b>households took part</div></div></div>
   <div class="card"><h2>Needs attention</h2>${need.length?need.map(([n,l,t])=>`<div class="att" role="button" tabindex="0" onclick="S_.tab='${t}';A.r()"><span>${l}</span><b class="n">${n}</b></div>`).join(''):`<div class="row" style="color:var(--ok)">${ic('check')}<span>All caught up. Nothing needs attention.</span></div>`}</div>

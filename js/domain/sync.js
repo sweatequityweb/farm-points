@@ -8,7 +8,7 @@ import {db,doc,updateDoc} from "../firebase.js";
 import {A,S} from "../state.js";
 import {isStaff} from "../util.js";
 let syncT;const schedSync=()=>{clearTimeout(syncT);syncT=setTimeout(syncPoints,1500)};
-async function syncPoints(){if(!S.user||!S._attOk||!S._cfgOk)return;
+async function syncPoints(){if(S.preview||!S.user||!S._attOk||!S._cfgOk)return;
   try{if(isStaff()){await pushSummary();await autoApproveLogs();await autoAvailSync();for(const id of Object.keys(S.pp)){const p=pts(id);if(S.pp[id].points!==p)await updateDoc(doc(db,'podpoints',id),{points:p})}}
   else await syncShare()}catch(e){console.error(e)}}
 const SORTS={id:'Household ID',ptsDesc:'Most points',ptsAsc:'Fewest points',newest:'Newest added',name:'Name A\u2013Z',pod:'Pod'};

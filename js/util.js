@@ -8,7 +8,7 @@ const fmtT=iso=>iso?new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:
 const fmtD=s=>new Date(s+'T00:00').toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'});
 const hrs=h=>{const m=Math.round(h*60);return `${Math.floor(m/60)}h ${pad(m%60)}m`};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3000)};
-const guard=fn=>async(...a)=>{try{return await fn(...a)}catch(e){console.error(e);toast('Error: '+(e.code||e.message))}};
+const guard=fn=>async(...a)=>{if(S.preview){toast('Preview only. Nothing is saved.');return}try{return await fn(...a)}catch(e){console.error(e);toast('Error: '+(e.code||e.message))}};
 /* ---------- derived data ---------- */
 /* Normalise a date that may be a string, Date, number, Firestore Timestamp
    or full ISO string, so year-window comparisons never silently fail. */

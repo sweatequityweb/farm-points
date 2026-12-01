@@ -1,3 +1,4 @@
+import {accountHtml,backToMore,moreHtml} from "./menu.js";
 import {changeRequestsCard} from "./account.js";
 import {annTab} from "./announce.js";
 import {annUnread} from "../domain/announce.js";
@@ -21,9 +22,11 @@ function staffView(){
   const pendL=S.att.filter(a=>a.status==='pending').sort((a,b)=>a.timeIn>b.timeIn?1:-1);
   const pendU=S.users.filter(u=>u.status==='pending');
   const n=pendL.length+pendU.length,adm=S.role==='admin';
-  const tabs=adm?[['dash','Dashboard','dash'],['approvals','Approvals','check',n],['households','Households','people'],['history','History','history'],['ann','Notices','bell',annUnread()],['farm','Farm','eco',0,1],['users','Users','person',0,1],['settings','Settings','tune',0,1]]:[['approvals','Approvals','check',n],['households','Households','people'],['farm','Farm','eco'],['history','History','history'],['ann','Notices','bell',annUnread()]];
-  if(!tabs.some(t=>t[0]===S.tab))S.tab=adm?'dash':'approvals';
-  $('#nav').innerHTML=tabs.map(([k,l,i,b,sec])=>navBtn(l,i,S.tab===k,`S_.tab='${k}';A.r()`,b,(sec?'sec':'')+(k==='ann'&&b?' pulse':''))).join('')+(adm?navBtn('More','more',tabs.some(t=>t[4]&&t[0]===S.tab),'A.moreMenu()',0,'more'):'');
+  const tabs=adm?[['dash','Home','dash'],['approvals','Approvals','check',n],['households','Households','people'],['ann','Notices','bell',annUnread()],['more','Menu','menu']]:[['approvals','Approvals','check',n],['households','Households','people'],['ann','Notices','bell',annUnread()],['more','Menu','menu']];
+  const SUB=adm?['history','farm','users','settings','account']:['history','farm','account'];
+  if(!tabs.some(t=>t[0]===S.tab)&&!SUB.includes(S.tab))S.tab=adm?'dash':'approvals';
+  const navOn=k=>S.tab===k||(k==='more'&&SUB.includes(S.tab));
+  $('#nav').innerHTML=tabs.map(([k,l,i,b])=>navBtn(l,i,navOn(k),`S_.tab='${k}';A.r()`,b,k==='ann'&&b?'pulse':'')).join('');
   let h='';
   if(S.tab==='approvals'){
     h+=`<div class="row sp" style="margin-bottom:12px"><h2 style="margin:0">${n?n+' waiting for review':'All caught up'}</h2><span class="row"><button class="ghost" onclick="A.buyoutModal()">Buy-out</button><button onclick="A.manualModal()">+ Add log</button></span></div>`;
@@ -45,9 +48,12 @@ function staffView(){
   }else if(S.tab==='users'){
     const ps=S.users.filter(u=>u.role==='parent');
     h+=`<div class="card"><h2>Household accounts</h2>${ps.length?ps.map(u=>userRow(u,true)).join(''):'<p class="mut">No sign-ins yet.</p>'}</div>`;
+  }else if(S.tab==='more'){h+=moreHtml();
+  }else if(S.tab==='account'){h+=accountHtml();
   }else{
     h+=settingsHtml();
   }
+  if(SUB.includes(S.tab))h=backToMore()+h;
   $('#app').innerHTML=h;
 }
 function userRow(u,all){
