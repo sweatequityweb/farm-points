@@ -8,6 +8,7 @@ import {paceInfo} from "../domain/pace.js";
 import {podLabel} from "../domain/pods.js";
 import {pts,target} from "../domain/points.js";
 import {annPreview} from "./announce.js";
+import {fmHomeCard} from "./farmmap.js";
 import {farmCard} from "./farm.js";
 import {logHtml} from "./logs.js";
 import {paceCard,paceTick} from "./pace.js";
@@ -31,7 +32,7 @@ function homeView(){const id=S.profile.householdId,h=S.hh[id]||{},p=pts(id),t=ta
   ${outPts?`<p class="mut" style="color:var(--pend);margin:0 0 8px">${outPts} approved point(s) fall outside the program year and are not counted.</p>`:''}
   ${clockBlock(open)}
   <p class="mut cnote">Your clock-in and your points stay together here.</p></div>
-  ${paceCard(pi,id,h)}${usualCard(id)}${annPreview()}${farmCard()}<div class="card"><h2>History</h2>${mine.length?mine.map(a=>logHtml(a)).join(''):'<p class="mut">No logs yet. Tap Clock in when you start work.</p>'}</div>${pastHtml(id)}`;
+  ${paceCard(pi,id,h)}${usualCard(id)}${annPreview()}${fmHomeCard()}${farmCard()}<div class="card"><h2>History</h2>${mine.length?mine.map(a=>logHtml(a)).join(''):'<p class="mut">No logs yet. Tap Clock in when you start work.</p>'}</div>${pastHtml(id)}`;
   if(!S.preview&&annUnread()>0){clearTimeout(S._annT);S._annT=setTimeout(()=>{if(S.user&&S.ptab==='home'){annMarkSeen();A.r()}},4000)}
   if(open){const tick=()=>{const s=Math.max(0,Math.floor((Date.now()-new Date(open))/1000));$('#tm').textContent=`${Math.floor(s/3600)}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;$('#tmh').textContent=s>=7200?'2-hour minimum reached':'Counts for points after 2 hours'};tick();S.timer=setInterval(tick,1000)}}
 export {homeView};

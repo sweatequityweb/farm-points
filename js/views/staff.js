@@ -1,6 +1,7 @@
 import {accountHtml,backToMore,moreHtml} from "./menu.js";
 import {changeRequestsCard} from "./account.js";
 import {annTab} from "./announce.js";
+import {farmMapPage} from "./farmmap.js";
 import {annUnread} from "../domain/announce.js";
 import {standing} from "../domain/pace.js";
 import {availText,ctc,legacyPods,podChip,podNums,roleChips,winChip} from "../domain/pods.js";
@@ -23,7 +24,7 @@ function staffView(){
   const pendU=S.users.filter(u=>u.status==='pending');
   const n=pendL.length+pendU.length,adm=S.role==='admin';
   const tabs=adm?[['dash','Home','dash'],['approvals','Approvals','check',n],['households','Households','people'],['ann','Notices','bell',annUnread()],['more','Menu','menu']]:[['approvals','Approvals','check',n],['households','Households','people'],['ann','Notices','bell',annUnread()],['more','Menu','menu']];
-  const SUB=adm?['history','farm','users','settings','account']:['history','farm','account'];
+  const SUB=adm?['history','farm','map','users','settings','account']:['history','farm','map','account'];
   if(!tabs.some(t=>t[0]===S.tab)&&!SUB.includes(S.tab))S.tab=adm?'dash':'approvals';
   const navOn=k=>S.tab===k||(k==='more'&&SUB.includes(S.tab));
   $('#nav').innerHTML=tabs.map(([k,l,i,b])=>navBtn(l,i,navOn(k),`S_.tab='${k}';A.r()`,b,k==='ann'&&b?'pulse':'')).join('');
@@ -44,6 +45,7 @@ function staffView(){
   }else if(S.tab==='ann'){h+=annTab();
   }else if(S.tab==='dash'){h+=dashView();
   }else if(S.tab==='history'){h+=historyView();
+  }else if(S.tab==='map'){h+=`<h2 style="margin:6px 4px 10px">Farm map</h2>`+farmMapPage();
   }else if(S.tab==='farm'){h+=farmView();
   }else if(S.tab==='users'){
     const ps=S.users.filter(u=>u.role==='parent');
