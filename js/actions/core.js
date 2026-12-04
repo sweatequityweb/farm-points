@@ -1,3 +1,4 @@
+import {flag,isReq,needNote} from "../domain/required.js";
 import {dayLog,logId} from "../domain/daylog.js";
 import {closeModal} from "../ui/nav.js";
 import {inApp} from "../ui/inapp.js";
@@ -24,15 +25,15 @@ Object.assign(A,{
     const hh=S.profile.householdId,d=ymd(new Date()),ex=dayLog(hh,d);
     if(ex)return toast('Your household already has a work log for today. One log per day.');
     S._clk=true;try{await updateDoc(doc(db,'users',S.user.uid),{activeClockIn:new Date().toISOString()});toast('Clocked in')}finally{S._clk=false}}),
-  clockOutModal:()=>open_(`<h2>Clock out</h2><p class="mut">Worked ${hrs((Date.now()-new Date(S.profile.activeClockIn))/36e5)}</p><label for="cn">What did you work on?</label><input id="cn" placeholder="e.g. Weeding">
+  clockOutModal:()=>open_(`<h2>Clock out</h2><p class="mut">Worked ${hrs((Date.now()-new Date(S.profile.activeClockIn))/36e5)}</p><label for="cn">What did you work on?${isReq('logNote')?' (required)':''}</label><input id="cn" maxlength="200" placeholder="e.g. Weeding, planting, compost"><p id="cnErr" class="ferr" hidden></p>
   <div class="guestbox"><b>Did you bring anyone to the farm?</b><p class="mut" style="margin:4px 0 8px">Each person you bring earns your household <b>+${S.cfg.guestPoints} points</b>. Count people who are <b>not in another household of this program</b>: relatives who live elsewhere, friends, neighbors, or experts you invited. One person can be credited to <b>one household only</b>.</p>
   <div class="row" style="flex-wrap:nowrap;justify-content:center"><button type="button" class="ghost" style="width:56px;padding:0;font-size:24px" aria-label="One less guest" onclick="A.step('cg',-1)">\u2212</button><input id="cg" type="number" min="0" max="${S.cfg.maxGuests}" inputmode="numeric" value="0" style="text-align:center;font-size:22px;width:80px;flex:none" oninput="A.pplHint()"><button type="button" class="ghost" style="width:56px;padding:0;font-size:24px" aria-label="One more guest" onclick="A.step('cg',1)">+</button></div>
-  <p id="cgh" class="mut" style="text-align:center;margin:6px 0 0">No guests</p><label for="cgn">Their names (needed if you brought anyone)</label><input id="cgn" maxlength="150" placeholder="e.g. Ate Mila, Jun"></div>
+  <p id="cgh" class="mut" style="text-align:center;margin:6px 0 0">No guests</p><label for="cgn">Their names (needed if you brought anyone)</label><input id="cgn" maxlength="150" placeholder="e.g. Ate Mila, Jun"><p id="cgnErr" class="ferr" hidden></p></div>
   <div class="row" style="margin-top:14px"><button class="red" onclick="FX.play('burst',this);A.clockOut()">Clock out and submit</button><button class="ghost" onclick="A.close()">Keep working</button></div>`),
   clockOut:guard(async()=>{if(S._clk)return;
     const hh=S.profile.householdId,tin=new Date(S.profile.activeClockIn),tout=new Date(),dur=Math.round((tout-tin)/36e3)/100,date=ymd(tin),id=logId(hh,date),
       guests=Math.min(Math.max(parseInt($('#cg').value)||0,0),S.cfg.maxGuests),gn=($('#cgn').value||'').trim().slice(0,150);
-    if(guests>0&&!gn)return toast('Write the names of the people you brought');
+    if(isReq('logNote')&&!needNote($('#cn').value))return flag('cn','Please tell us what you worked on, in a few words.');if(guests>0&&!gn&&isReq('guestNames'))return flag('cgn','Please write the names of the people you brought.');
     const done=async m=>{await updateDoc(doc(db,'users',S.user.uid),{activeClockIn:null});A.close();toast(m)};
     if(!id||dayLog(hh,date))return done('Your household already has a log for that day. Nothing was added.');
     S._clk=true;

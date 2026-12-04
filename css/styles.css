@@ -252,3 +252,12 @@ main{padding-top:12px}
 .zbtn,body.elder .zbtn{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%}
 body.elder .cchip,.cchip{min-height:40px}button.cchip{font-family:inherit}
 .pcol{flex:none;width:48px;height:36px;min-height:36px;padding:2px;border-radius:10px;cursor:pointer}
+/* text that sits directly on the scenery stays readable */
+#app>h2,#app>.mut,#app>div>.mut:first-child,#ver{text-shadow:0 1px 3px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.6)}
+#ver{color:#2f3f35}
+/* required fields */
+.ferr{color:#c62828;font-size:14px;font-weight:500;margin:4px 0 0}
+input.bad,textarea.bad,select.bad{border-color:#c62828!important;box-shadow:0 0 0 3px rgba(198,40,40,.18)}
+.went{padding:10px 0;border-top:1px solid var(--line);text-align:left;font-size:inherit;font-weight:400;display:block}.went:first-child{border-top:0;padding-top:0}.went .mut{font-size:14px}
+.pinfo .full{grid-column:1/-1}.pinfo dt.full{margin-top:6px;font-weight:600;color:var(--txt)}
+.wenh{display:flex;justify-content:space-between;align-items:center;gap:8px}.wenn{margin-top:3px;font-weight:400;font-size:15px;line-height:1.45}
