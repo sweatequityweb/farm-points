@@ -277,3 +277,23 @@ input.bad,textarea.bad,select.bad{border-color:#c62828!important;box-shadow:0 0 
 .tagc{min-height:52px;padding:0 16px;border-radius:26px;background:#f1f4f0;color:var(--txt);border:2px solid transparent;font-size:16px;font-weight:600;filter:none}.tagc.on{background:#e8f5e9;border-color:var(--pri);color:var(--pri-d)}.tagc.on::after{content:" ✓"}
 .sumcard{margin-top:14px;padding:12px 14px;border-radius:14px;background:#f4f8f3;display:grid;gap:4px}
 @media(prefers-reduced-motion:no-preference){.wzs i{transition:background .25s}}
+
+/* ---- family, household profile, household card ---- */
+.kr2{margin-top:-2px}.kr2 select{flex:1;min-width:0;min-height:48px}
+.famnag{border-left:4px solid var(--pend)}
+.hhp .who{display:flex;align-items:center;gap:14px}.hhp .hn{font-size:1.3em;font-weight:700;color:var(--pri-d)}
+#pcard{display:none}
+@media print{
+ @page{size:A4;margin:14mm}
+ body>*:not(#pcard){display:none!important}
+ body{background:#fff!important;color:#111;font-size:12pt}
+ #pcard{display:block!important}
+ .pc{font-family:Roboto,Arial,sans-serif;color:#111}
+ .pch{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #2e7d32;padding-bottom:10px;margin-bottom:6px}
+ .pck{font-size:10pt;color:#2e7d32;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+ .pc h1{font-size:22pt;margin:2px 0 4px;color:#111}
+ .pcp{text-align:center;border:2px solid #2e7d32;border-radius:12px;padding:8px 14px;flex:none}.pcp b{display:block;font-size:26pt;color:#1b5e20}.pcp span{font-size:9pt}
+ .pc h3{font-size:11pt;text-transform:uppercase;letter-spacing:.05em;color:#1b5e20;border-bottom:1px solid #cfd8cc;margin:14px 0 4px;padding-bottom:2px;break-after:avoid}
+ .pc table{width:100%;border-collapse:collapse}.pc th{text-align:left;font-weight:600;width:34%;vertical-align:top;padding:3px 8px 3px 0}.pc td{padding:3px 0}
+ .pc p{margin:2px 0}.pcf{margin-top:18px;border-top:1px solid #cfd8cc;padding-top:6px;font-size:9pt;color:#555}
+}

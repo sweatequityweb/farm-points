@@ -6,7 +6,9 @@ import {annUnread} from "../domain/announce.js";
 import {standing} from "../domain/pace.js";
 import {availText,ctc,legacyPods,podChip,podNums,roleChips,winChip} from "../domain/pods.js";
 import {hhName,target} from "../domain/points.js";
-import {SORTS,hhSorted} from "../domain/sync.js";
+import {SORTS} from "../domain/sync.js";
+import {hhHead,hhListHtml} from "./hhlist.js";
+import {hhProfilePage} from "./hhprofile.js";
 import {app} from "../firebase.js";
 import {hhModal,manualModal} from "../modals/staff-modals.js";
 import {A,S} from "../state.js";
@@ -25,8 +27,8 @@ function staffView(){
   const n=pendL.length+pendU.length,adm=S.role==='admin';
   const tabs=adm?[['dash','Home','dash'],['approvals','Approvals','check',n],['households','Households','people'],['ann','Notices','bell',annUnread()],['more','Menu','menu']]:[['approvals','Approvals','check',n],['households','Households','people'],['ann','Notices','bell',annUnread()],['more','Menu','menu']];
   const SUB=adm?['history','farm','map','users','settings','account']:['history','farm','map','account'];
-  if(!tabs.some(t=>t[0]===S.tab)&&!SUB.includes(S.tab))S.tab=adm?'dash':'approvals';
-  const navOn=k=>S.tab===k||(k==='more'&&SUB.includes(S.tab));
+  if(!tabs.some(t=>t[0]===S.tab)&&!SUB.includes(S.tab)&&S.tab!=='hhp')S.tab=adm?'dash':'approvals';
+  const navOn=k=>S.tab===k||(k==='more'&&SUB.includes(S.tab))||(k==='households'&&S.tab==='hhp');
   $('#nav').innerHTML=tabs.map(([k,l,i,b])=>navBtn(l,i,navOn(k),`S_.tab='${k}';A.r()`,b,k==='ann'&&b?'pulse':'')).join('');
   let h='';
   if(S.tab==='approvals'){
@@ -35,13 +37,14 @@ function staffView(){
     if(pendU.length)h+=`<div class="card"><h2>Households requesting access</h2>${pendU.map(u=>userRow(u)).join('')}</div>`;
     h+=`<div class="card"><h2>Pending logs</h2>${pendL.length?pendL.map(a=>logHtml(a,{hh:1,actions:`<div class="row" style="margin-top:8px"><button class="sm" onclick="A.approve('${a.id}')">Approve</button><button class="sm ghost" onclick="A.setStatus('${a.id}','voided')">Void</button></div>`})).join(''):'<p class="mut">No pending logs.</p>'}</div>`;
   }else if(S.tab==='households'){
-    const {ids:list,P}=hhSorted(),total=Object.keys(S.hh).length,hs=S.hsort||'id',hp=S.hpod||'all';
+    const hl=hhListHtml(),hs=S.hsort||'id',hp=S.hpod||'all';
     if(adm)h+=privacyNotice()+podsPanel()+rolesPanel();
     const popt=[['all','All households'],['none','No pod yet'],...podNums().map(n=>[n,'Pod '+n]),...legacyPods().map(n=>[n,n])];
-    h+=`<div class="card"><h2>Households (${list.length}${list.length!==total?' of '+total:''})</h2>
+    h+=`<div class="card"><h2 id="hhc">${hhHead(hl.n,hl.total)}</h2>
+    <input id="hq" type="search" placeholder="Search name, scholar, family, email or phone" aria-label="Search households" autocomplete="off" value="${esc(S.hq||'')}" oninput="A.hhSearch(this.value)" style="margin-bottom:10px">
     <div class="row" style="flex-wrap:nowrap;align-items:flex-end;margin-bottom:6px"><div class="grow" style="min-width:0"><label for="hs" style="margin-top:0">Sort by</label><select id="hs" onchange="this.blur();S_.hsort=this.value;A.r()">${Object.entries(SORTS).map(([k,l])=>`<option value="${k}"${hs===k?' selected':''}>${l}</option>`).join('')}</select></div><div class="grow" style="min-width:0"><label for="hp" style="margin-top:0">Show</label><select id="hp" onchange="this.blur();S_.hpod=this.value;A.r()">${popt.map(([k,l])=>`<option value="${esc(k)}"${hp===k?' selected':''}>${esc(l)}</option>`).join('')}</select></div></div>
-    ${list.length?list.map(id=>{const x=S.hh[id],p=P[id],t=target(x),[st,c]=standing(x,p);
-      return `<div class="log" onclick="A.hhModal('${id}')" style="cursor:pointer"><div class="row sp"><b>${id} \u00b7 ${esc(x.name)}</b><span class="chip ${c}">${st}</span></div><div class="mut">${esc(x.barangay||'')} \u00b7 ${p}/${t} pts${x.targetType==='adjusted'?' \u00b7 adjusted':''}</div><div class="row" style="gap:6px;margin:4px 0 2px">${podChip(x.pod)}${winChip(x)}${roleChips(id)}</div><div class="mut" style="margin-bottom:6px">${availText(x.availability)}</div><div class="bar"><i style="width:${Math.min(100,p/t*100)}%"></i></div></div>`}).join(''):(total?'<p class="mut">No households match this filter.</p>':'<p class="mut">No households yet.'+(adm?' Import the Excel file in Settings.':'')+'</p>')}</div>`;
+    <div id="hhl">${hl.html}</div></div>`;
+  }else if(S.tab==='hhp'){h+=hhProfilePage();
   }else if(S.tab==='ann'){h+=annTab();
   }else if(S.tab==='dash'){h+=dashView();
   }else if(S.tab==='history'){h+=historyView();

@@ -23,5 +23,5 @@ function howHtml(n){const s=STEPS[n-1];
   <div class="dots" aria-hidden="true">${STEPS.map((_,i)=>`<i class="${i+1===n?'on':''}"></i>`).join('')}</div>
   <div class="row" style="gap:8px;margin-top:12px">${n>1?`<button class="ghost" style="flex:1" onclick="A.msgHow(${n-1})">Back</button>`:''}<button style="flex:1" onclick="${n<4?`A.msgHow(${n+1})`:'A.msgBack()'}">${n<4?'Next':'Done'}</button></div>
   <p class="mut" style="margin:12px 0 0;font-size:13px">Menus can look a little different on each phone. If you cannot find it, open your Facebook profile, tap the three dots, and choose Copy link.</p>`}
-const showHow=n=>{if($('#cN')){S._cdraft={n:$('#cN').value,e:$('#cE').value,m:$('#cM').value}}open_(howHtml(n))};
+const showHow=n=>{if($('#cN')){S._cdraft={n:$('#cN').value,e:'',m:$('#cM').value}}open_(howHtml(n))};
 export {howHtml,showHow};

@@ -1,4 +1,5 @@
 import {cleanMessenger} from "../domain/privacy.js";
+import {hhEmails} from "../domain/family.js";
 import {natCmp,parseIds,roleName,runBatch,winLabel} from "../domain/pods.js";
 import {pts} from "../domain/points.js";
 import {db,deleteDoc,deleteField,doc,setDoc,updateDoc,writeBatch} from "../firebase.js";
@@ -35,16 +36,15 @@ Object.assign(A,{
  setHolder:guard(async(id,pod,hh)=>{const k=id+'_'+pod;if(!hh){await deleteDoc(doc(db,'roleHolders',k));toast('Role cleared')}else{await setDoc(doc(db,'roleHolders',k),{roleId:id,pod:String(pod),hhId:hh});toast(hh+' is now '+roleName(id)+' for Pod '+pod)}}),
  /* ----- parents ----- */
  contactModal(){const id=S.profile.householdId,h=S.hh[id]||{},c=S.myContact||{},d=S._cdraft;S._cdraft=null;
-   const em=d?d.e:(c.masterEmail||h.masterEmail||''),ph=d?d.n:(c.contactNumber||h.contactNumber||''),ms=d?d.m:(c.messenger||'');
-   open_(`<h2>My contact details</h2><p class="mut">Only what you switch on in “What your pod can see” is shown to your podmates.</p><label for="cN">Mobile number</label><input id="cN" type="tel" inputmode="tel" value="${esc(ph)}" placeholder="09XXXXXXXXX"><label for="cE">Email</label><input id="cE" type="email" inputmode="email" value="${esc(em)}" placeholder="name@example.com"><label for="cM">Messenger link</label><input id="cM" type="url" inputmode="url" value="${esc(ms)}" placeholder="m.me/yourname"><button type="button" class="text" style="min-height:44px" onclick="A.msgHow(1)">How do I find my link?</button><div class="row" style="margin-top:14px"><button onclick="A.saveMyContact()">Save</button><button class="ghost" onclick="A.close()">Cancel</button></div>`)},
+   const ems=hhEmails(id),ph=d?d.n:(c.contactNumber||h.contactNumber||''),ms=d?d.m:(c.messenger||'');
+   open_(`<h2>My contact details</h2><p class="mut">Only what you switch on in “What your pod can see” is shown to your podmates.</p><label for="cN">Mobile number</label><input id="cN" type="tel" inputmode="tel" value="${esc(ph)}" placeholder="09XXXXXXXXX">${ems.length?`<label>Email${ems.length>1?'s':''}</label><div style="font-size:16px;overflow-wrap:anywhere;padding:4px 2px">${ems.map(esc).join('<br>')}</div>`:''}<label for="cM">Messenger link</label><input id="cM" type="url" inputmode="url" value="${esc(ms)}" placeholder="m.me/yourname"><button type="button" class="text" style="min-height:44px" onclick="A.msgHow(1)">How do I find my link?</button><div class="row" style="margin-top:14px"><button onclick="A.saveMyContact()">Save</button><button class="ghost" onclick="A.close()">Cancel</button></div>`)},
  saveMyContact:guard(async()=>{if(isStaff())return;const id=S.profile.householdId,pod=S.hh[id]?.pod;if(!pod)return toast('You are not in a pod yet');
-   const ph=$('#cN').value.trim().replace(/[\s-]/g,''),em=$('#cE').value.trim().toLowerCase(),raw=$('#cM').value.trim(),ms=cleanMessenger(raw);
+   const ph=$('#cN').value.trim().replace(/[\s-]/g,''),raw=$('#cM').value.trim(),ms=cleanMessenger(raw);
    if(ph&&!/^(\+?\d{7,15}|09\d{9})$/.test(ph))return toast('Check the mobile number');
-   if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return toast('Check the email address');
    if(raw&&!ms)return toast('That is not a Messenger link. Tap “How do I find my link?”');
-   if(!ph&&!em&&!ms)return toast('Add a phone number, an email or a Messenger link');
-   if(S.myContact)await updateDoc(doc(db,'contacts',id),{contactNumber:ph,masterEmail:em,messenger:ms});
-   else await setDoc(doc(db,'contacts',id),{contactNumber:ph,masterEmail:em,messenger:ms,pod:String(pod)});
+   if(!ph&&!ms&&!S.myContact)return toast('Add a phone number or a Messenger link');
+   if(S.myContact)await updateDoc(doc(db,'contacts',id),{contactNumber:ph,messenger:ms});
+   else await setDoc(doc(db,'contacts',id),{contactNumber:ph,masterEmail:'',messenger:ms,pod:String(pod)});
    A.close();toast('Saved')}),
  shareContact:guard(async v=>{if(isStaff())return;const id=S.profile.householdId,pod=S.hh[id]?.pod;if(!pod)return toast('You are not in a pod yet');
    const b=writeBatch(db),now=Date.now();

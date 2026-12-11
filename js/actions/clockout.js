@@ -10,7 +10,7 @@ import {wizardHtml} from "../views/clockout.js";
 const d_=()=>S._co;
 function collect(){const d=d_();if(!d)return;
   if(d.step===0&&$('#coIn')&&!$('#coIn').readOnly){d.inT=$('#coIn').value||d.inT;d.outT=$('#coOut').value||d.outT}
-  if(d.step===1&&!d.alone)document.querySelectorAll('[data-k]').forEach(i=>{const m=/^(\d+)([fl])$/.exec(i.dataset.k);if(m&&d.kasama[+m[1]])d.kasama[+m[1]][m[2]]=i.value});
+  if(d.step===1&&!d.alone)document.querySelectorAll('[data-k]').forEach(i=>{const m=/^(\d+)([flr])$/.exec(i.dataset.k);if(m&&d.kasama[+m[1]])d.kasama[+m[1]][m[2]]=i.value});
   if(d.step===2&&$('#coOther'))d.other=$('#coOther').value}
 function render(focus){open_(wizardHtml());const s=$('#sheet');if(s)s.scrollTop=0;if(focus)setTimeout(()=>{const e=$(focus);if(e)e.focus()},30)}
 const reset=d=>{d.ask=false;d.okShort=false};
@@ -27,8 +27,10 @@ Object.assign(A,{
  coBack:()=>{collect();go(Math.max(0,d_().step-1))},
  coShortOk:()=>{const d=d_();d.okShort=true;go(d.step+1)},
  coShortFix:()=>{const d=d_();d.ask=false;render('#coIn')},
- coAlone:b=>{collect();const d=d_();d.alone=!!b;if(!b&&!d.kasama.length)d.kasama=[{f:'',l:''}];render(b?null:'[data-k="0f"]')},
- coKAdd:()=>{collect();const d=d_();d.kasama.push({f:'',l:''});render('[data-k="'+(d.kasama.length-1)+'f"]')},
+ coAlone:b=>{collect();const d=d_();d.alone=!!b;if(!b&&!d.kasama.length)d.kasama=[{f:'',l:'',r:''}];render(b?null:'[data-k="0f"]')},
+ coFam:id=>{collect();const d=d_(),i=d.fam.indexOf(id),max=S.cfg.maxGuests||5;if(i>=0)d.fam.splice(i,1);else{if(d.fam.length+d.kasama.filter(k=>k.f||k.l).length>=max)return toast('You can add up to '+max+' kasama.');d.fam.push(id)}render()},
+ coTyped:()=>{collect();const d=d_();d.showTyped=true;render('[data-k="0f"]')},
+ coKAdd:()=>{collect();const d=d_();d.kasama.push({f:'',l:'',r:''});render('[data-k="'+(d.kasama.length-1)+'f"]')},
  coKDel:i=>{collect();const d=d_();d.kasama.splice(i,1);render()},
  coTag:i=>{collect();const d=d_(),t=workTags()[i],j=d.tags.indexOf(t);j<0?d.tags.push(t):d.tags.splice(j,1);render()},
  coOther:()=>{collect();const d=d_();d.otherOn=!d.otherOn;if(!d.otherOn)d.other='';render(d.otherOn?'#coOther':null)},

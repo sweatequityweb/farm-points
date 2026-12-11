@@ -10,6 +10,7 @@ import {app} from "../firebase.js";
 import {sub} from "../services/auth.js";
 import {A,S} from "../state.js";
 import {navBtn} from "./icons.js";
+import {famNeeds} from "../domain/family.js";
 import {$,esc,isStaff} from "../util.js";
 import {claimView,loginView} from "../views/login.js";
 import {parentView} from "../views/parent.js";
@@ -27,8 +28,9 @@ function render(){
   nav.hidden=true;nav.innerHTML='';
   if(!S.profile)return app.innerHTML=claimView();
   if(S.profile.status!=='active')return app.innerHTML=`<div class="center"><div style="font-size:56px">🌱</div><h2>Waiting for approval</h2><p class="mut" style="max-width:320px">Your request to join household <b>${esc(S.profile.householdId)} ${esc(hhName(S.profile.householdId))}</b> was sent. The Farm Liaison will confirm it. This screen updates by itself.</p><button class="ghost" onclick="A.cancelClaim()">Choose a different household</button></div>`;
-  nav.hidden=false;const nIn=incoming().length;nav.innerHTML=[['home','Home','home'],['comm','Community','chart'],['news','Notices','bell'],['pod','My pod','people'],...(cmdOn()?[['review','Review','check']]:[]),['menu','Menu','menu']].map(([k,l,i])=>{const u=k==='news'?annUnread():0;return navBtn(l,i,S.ptab===k,`S_.ptab='${k}';A.r()`,k==='pod'?nIn:k==='review'?cmdPending().length:u,u?'pulse':'')}).join('');
+  nav.hidden=false;const nIn=incoming().length;nav.innerHTML=[['home','Home','home'],['comm','Community','chart'],['news','Notices','bell'],['pod','My pod','people'],...(cmdOn()?[['review','Review','check']]:[]),['menu','Menu','menu']].map(([k,l,i])=>{const u=k==='news'?annUnread()+(famNeeds()?1:0):0;return navBtn(l,i,S.ptab===k,`S_.ptab='${k}';A.r()`,k==='pod'?nIn:k==='review'?cmdPending().length:u,u?'pulse':'')}).join('');
   parentView();
+  if(A.famGate)A.famGate();
 }
 /* ---------- modals ---------- */
 const open_=(h,re)=>{$('#sheet').innerHTML=h;$('#modal').classList.add('show');S._reModal=re||null;pushModal()};
