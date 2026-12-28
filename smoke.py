@@ -15,6 +15,6 @@ def p_flow(pg):
 def a_flow(pg):
     t=pg.evaluate("document.querySelector('#nav').innerText");ok('admin top bar unchanged (5 tabs)',all(x in t for x in ['Home','Approvals','Households','Notices','Menu']))
     E(pg,"S_.tab='settings';A.r()");h=pg.evaluate("document.querySelector('#app').innerText")
-    ok('Settings has Required fields, Clock-out options, Pace, Pod Commander','Required fields' in h and 'Clock-out options' in h and 'Pace' in h and 'Commander' in h)
+    ok('Settings has Required fields, Clock-out options, Pace, Pod Leader','Required fields' in h and 'Clock-out options' in h and 'Pace' in h and 'Pod Leader' in h)
     E(pg,"S_.tab='map';A.r()");ok('admin Farm map renders',pg.evaluate("document.querySelectorAll('.pl').length")>=40)
 session(M,parent,p_flow);session(D,admin,a_flow)

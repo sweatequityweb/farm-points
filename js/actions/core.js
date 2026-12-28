@@ -32,7 +32,7 @@ Object.assign(A,{
     if(allLogs().some(x=>x.id!==id&&x.hhId===l.hhId&&x.date===l.date&&x.status==='approved'&&x.points>0)){p=0;why='This household already earned points for this day (one work day counts once).'}
     if(p>0)p+=guestBonus(l);
     if(p===0&&!confirm(why+' Approve with 0 points?'))return;
-    await updateDoc(doc(db,'attendance',id),{status:'approved',points:p,approvedBy:S.user.email+(S.role==='parent'?' (Pod Commander)':'')});toast(p?`Approved +${p}`:'Approved, 0 points')}),
+    await updateDoc(doc(db,'attendance',id),{status:'approved',points:p,approvedBy:S.user.email+(S.role==='parent'?' (Pod Leader)':'')});toast(p?`Approved +${p}`:'Approved, 0 points')}),
   setStatus:guard(async(id,s)=>{await updateDoc(doc(db,'attendance',id),{status:s,points:0,approvedBy:s==='pending'?'':S.user.email})}),
   delLog:guard(async id=>{if(confirm('Delete this log permanently?'))await deleteDoc(doc(db,'attendance',id))}),
   userSet:guard(async(id,s)=>{await updateDoc(doc(db,'users',id),{status:s})}),

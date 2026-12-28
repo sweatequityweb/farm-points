@@ -17,7 +17,7 @@ Object.assign(A,{
    const f={title:title.slice(0,60),desc:desc.slice(0,200),cost,qty,perHh,term,active};
    if(id){await updateDoc(doc(db,'secCards',id),f)}
    else{await addDoc(collection(db,'secCards'),{...f,year:S.cfg.currentYear||'',used:0,createdAt:Date.now(),by:S.user.email});
-     if(active&&$('#cdN')&&$('#cdN').checked)await addDoc(collection(db,'announcements'),{title:('New: '+f.title).slice(0,80),body:((f.desc?f.desc+'\n\n':'')+`Costs ${cost} SEC. Open Menu → My SEC credits to request it.`).slice(0,400),createdAt:Date.now(),by:'Admin'})}
+     if(active&&$('#cdN')&&$('#cdN').checked)await addDoc(collection(db,'announcements'),{title:('New: '+f.title).slice(0,60),body:((f.desc?f.desc+'\n\n':'')+`Costs ${cost} SEC. Open Menu → My SEC credits to request it.`).slice(0,400),createdAt:Date.now(),by:'Admin'})}
    A.close();toast('Card saved')}),
  secCardToggle:guard(async(id,on)=>{await updateDoc(doc(db,'secCards',id),{active:!!on});toast(on?'Card is showing':'Card is hidden')}),
  /* Household asks. One tap plus a confirm; the household can cancel while it is waiting. */
