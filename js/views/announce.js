@@ -4,13 +4,14 @@ import {annUnread} from "../domain/announce.js";
 import {ic} from "../ui/icons.js";
 import {md} from "../ui/markdown.js";
 import {famNagCard} from "./family.js";
+import {secNoteCard} from "./seccards.js";
 const when=ms=>new Date(ms).toLocaleDateString('en-PH',{month:'short',day:'numeric'})+' · '+new Date(ms).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
 const EMO=['😊','🙏','👏','🎉','❤️','👍','🌱','🥬','🍅','🌽','🥕','🍆','🌻','☀️','🌧️','💧','🚜','🧺','📅','⏰','📢','✅','⚠️','📍'];
 const annBody=a=>`<div class="md">${md(a.body)}</div>`;
 const card=(a,prev,del)=>{const nw=(a.createdAt||0)>prev;return`<div class="card ann${nw?' new':''}"><div class="row sp"><b style="font-size:1.05em">${esc(a.title||'Announcement')}</b>${del?`<button class="text" style="min-height:40px" onclick="A.annDel('${a.id}')">Delete</button>`:''}</div><div class="mut">${esc(a.by||'')} · ${when(a.createdAt||0)}${nw?' · <b class="newtag">New</b>':''}</div>${annBody(a)}</div>`};
 /* Parent "Notices" tab: opening it clears the pulsing number in the tab bar. */
 function newsView(){const prev=S._annPrev??0,L=S.ann||[];
-  $('#app').innerHTML=`${famNagCard()}<div class="row sp" style="margin-bottom:10px"><h2 style="margin:0">Notices</h2></div>${L.length?L.map(a=>card(a,prev,false)).join(''):'<div class="card"><p class="mut" style="margin:0">No notices yet. Announcements from the farm will show up here.</p></div>'}`}
+  $('#app').innerHTML=`${famNagCard()}${secNoteCard()}<div class="row sp" style="margin-bottom:10px"><h2 style="margin:0">Notices</h2></div>${L.length?L.map(a=>card(a,prev,false)).join(''):'<div class="card"><p class="mut" style="margin:0">No notices yet. Announcements from the farm will show up here.</p></div>'}`}
 /* Latest announcement as a card on the parent home screen. */
 function annPreview(){const a=(S.ann||[])[0];if(!a)return'';const n=annUnread();
   return`<div class="card annc" onclick="A.annOpen()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')A.annOpen()"><div class="row sp"><h2 style="margin:0">${ic('campaign',22)} ${esc(a.title||'Announcement')}</h2>${n?`<span class="chip warn">${n} new</span>`:''}</div><div class="md clampbox">${md(a.body)}</div><div class="mut" style="margin-top:6px">${esc(a.by||'')} · ${when(a.createdAt||0)} · Tap to read all</div></div>`}

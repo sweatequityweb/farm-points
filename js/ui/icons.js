@@ -6,4 +6,5 @@ Object.assign(IC,{map:'M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48
 const ic=(n,z=24)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" aria-hidden="true"><path fill="currentColor" d="${IC[n]||''}"/></svg>`;
 const navBtn=(l,i,on,act,badge,cls='')=>`<button class="${on?'on ':''}${cls}" onclick="${act}" aria-label="${l}"${on?' aria-current="page"':''}><span class="ni">${ic(i)}${badge?`<span class="badge">${badge}</span>`:''}</span><span class="l">${l}</span></button>`;
 const pan=(k,t,sub,body)=>`<details class="panel" ${S.open[k]?'open':''} ontoggle="S_.open['${k}']=this.open"><summary><span><b>${t}</b><small>${sub}</small></span><i>\u25be</i></summary><div class="pbody">${body}</div></details>`;
+Object.assign(IC,{star:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'});
 export {IC,ic,navBtn,pan};

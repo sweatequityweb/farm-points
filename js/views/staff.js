@@ -9,6 +9,9 @@ import {hhName,target} from "../domain/points.js";
 import {SORTS} from "../domain/sync.js";
 import {hhHead,hhListHtml} from "./hhlist.js";
 import {hhProfilePage} from "./hhprofile.js";
+import {secAdminPage} from "./sec.js";
+import {reqsAdmin} from "./seccards.js";
+const secPend=()=>S.role==="admin"?(S.secReqs||[]).filter(r=>r.status==="pending").length:0;
 import {app} from "../firebase.js";
 import {hhModal,manualModal} from "../modals/staff-modals.js";
 import {A,S} from "../state.js";
@@ -21,18 +24,19 @@ import {historyView} from "./history.js";
 import {logHtml} from "./logs.js";
 import {settingsHtml} from "./settings.js";
 function staffView(){
-  const ae=document.activeElement;if((S.tab==='settings'||S.tab==='households')&&ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.type!=='file'&&$('#app').contains(ae))return;
+  const ae=document.activeElement;if((S.tab==='settings'||S.tab==='households'||S.tab==='sec')&&ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.type!=='file'&&$('#app').contains(ae))return;
   const pendL=S.att.filter(a=>a.status==='pending').sort((a,b)=>a.timeIn>b.timeIn?1:-1);
   const pendU=S.users.filter(u=>u.status==='pending');
   const n=pendL.length+pendU.length,adm=S.role==='admin';
-  const tabs=adm?[['dash','Home','dash'],['approvals','Approvals','check',n],['households','Households','people'],['ann','Notices','bell',annUnread()],['more','Menu','menu']]:[['approvals','Approvals','check',n],['households','Households','people'],['ann','Notices','bell',annUnread()],['more','Menu','menu']];
-  const SUB=adm?['history','farm','map','users','settings','account']:['history','farm','map','account'];
+  const tabs=adm?[['dash','Home','dash'],['approvals','Approvals','check',n+secPend()],['households','Households','people'],['ann','Notices','bell',annUnread()],['more','Menu','menu']]:[['approvals','Approvals','check',n+secPend()],['households','Households','people'],['ann','Notices','bell',annUnread()],['more','Menu','menu']];
+  const SUB=adm?['history','farm','map','sec','users','settings','account']:['history','farm','map','sec','account'];
   if(!tabs.some(t=>t[0]===S.tab)&&!SUB.includes(S.tab)&&S.tab!=='hhp')S.tab=adm?'dash':'approvals';
   const navOn=k=>S.tab===k||(k==='more'&&SUB.includes(S.tab))||(k==='households'&&S.tab==='hhp');
   $('#nav').innerHTML=tabs.map(([k,l,i,b])=>navBtn(l,i,navOn(k),`S_.tab='${k}';A.r()`,b,k==='ann'&&b?'pulse':'')).join('');
   let h='';
   if(S.tab==='approvals'){
-    h+=`<div class="row sp" style="margin-bottom:12px"><h2 style="margin:0">${n?n+' waiting for review':'All caught up'}</h2><span class="row"><button class="ghost" onclick="A.buyoutModal()">Buy-out</button><button onclick="A.manualModal()">+ Add log</button></span></div>`;
+    h+=`<div class="row sp" style="margin-bottom:12px"><h2 style="margin:0">${n+secPend()?(n+secPend())+' waiting for review':'All caught up'}</h2><span class="row"><button class="ghost" onclick="A.buyoutModal()">Buy-out</button><button onclick="A.manualModal()">+ Add log</button></span></div>`;
+    h+=reqsAdmin();
     h+=changeRequestsCard();
     if(pendU.length)h+=`<div class="card"><h2>Households requesting access</h2>${pendU.map(u=>userRow(u)).join('')}</div>`;
     h+=`<div class="card"><h2>Pending logs</h2>${pendL.length?pendL.map(a=>logHtml(a,{hh:1,actions:`<div class="row" style="margin-top:8px"><button class="sm" onclick="A.approve('${a.id}')">Approve</button><button class="sm ghost" onclick="A.setStatus('${a.id}','voided')">Void</button></div>`})).join(''):'<p class="mut">No pending logs.</p>'}</div>`;
@@ -49,6 +53,7 @@ function staffView(){
   }else if(S.tab==='dash'){h+=dashView();
   }else if(S.tab==='history'){h+=historyView();
   }else if(S.tab==='map'){h+=`<h2 style="margin:6px 4px 10px">Farm map</h2>`+farmMapPage();
+  }else if(S.tab==='sec'){h+=secAdminPage();
   }else if(S.tab==='farm'){h+=farmView();
   }else if(S.tab==='users'){
     const ps=S.users.filter(u=>u.role==='parent');

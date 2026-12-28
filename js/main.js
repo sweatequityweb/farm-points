@@ -1,6 +1,9 @@
 import "./actions/clockout.js";
 import "./actions/family.js";
 import "./actions/hhprofile.js";
+import "./actions/sec.js";
+import "./actions/seccards.js";
+import "./actions/bridge.js";
 import "./actions/required.js";
 import "./actions/farmmap.js";
 import "./actions/menu.js";
@@ -51,7 +54,7 @@ import "./views/staff.js";
 import "./views/years.js";
 import {A,S} from "./state.js";
 import {isStaff} from "./util.js";
-const ADM=['saveClockOpts','resetClockTags','saveReq','saveAuto','savePrivacyDefaults','saveAvailCfg','savePace','saveCmd','refreshDirectory','addCrop','delCrop','saveClock','saveTerms','saveBlocks','addBlk','delBlk','moveBlk','setBlk','previewBlocks','startYearModal','endYearModal','startYear','endYear','editYearModal','saveYear','undoLast','exportYear','endPreview','addTerm','delTerm','setTerm','evenTerms','importXlsx','exportXlsx','saveCfg','saveCfg2','setTarget','setPod','delLog','userDel','savePod','delPod','addPod','toggleSlot','migrateContacts','addWindow','saveWindow','delWindow','setWindow','addRole','renameRole','roleDesc','delRole','setHolder','famAdminDel'],STF=['hhProfile','hhCard','hhSearch','plotWorkAdd','plotSave','plotReset','fmSave','fmBulk','previewPick','previewAs','hhChangeOk','hhChangeNo','annPost','annDel','annCompose','exportAttendance','harvestModal','saveHarvest','delHarvest','approve','setStatus','userSet','saveManual','editModal','saveEdit','buyoutModal','saveBuyout'];
+const ADM=['saveClockOpts','resetClockTags','saveReq','saveAuto','savePrivacyDefaults','saveAvailCfg','savePace','saveCmd','refreshDirectory','addCrop','delCrop','saveClock','saveTerms','saveBlocks','addBlk','delBlk','moveBlk','setBlk','previewBlocks','startYearModal','endYearModal','startYear','endYear','editYearModal','saveYear','undoLast','exportYear','endPreview','addTerm','delTerm','setTerm','evenTerms','importXlsx','exportXlsx','saveCfg','saveCfg2','setTarget','setPod','delLog','userDel','savePod','delPod','addPod','toggleSlot','migrateContacts','addWindow','saveWindow','delWindow','setWindow','addRole','renameRole','roleDesc','delRole','setHolder','famAdminDel','secToggle','secSavePool','bridgeModal','bridgeConnectPw','secProfileSet','secPauseSet','secCompASave','secExport','secVoid','secCardModal','secCardSave','secCardToggle','secApprove','secDeclineModal','secDecline'],STF=['secHhModal','secAddModal','secAddSave','secActHint','hhProfile','hhCard','hhSearch','plotWorkAdd','plotSave','plotReset','fmSave','fmBulk','previewPick','previewAs','hhChangeOk','hhChangeNo','annPost','annDel','annCompose','exportAttendance','harvestModal','saveHarvest','delHarvest','approve','setStatus','userSet','saveManual','editModal','saveEdit','buyoutModal','saveBuyout'];
 ADM.forEach(k=>{const f=A[k];A[k]=(...a)=>S.role==='admin'?f(...a):null});
 STF.forEach(k=>{const f=A[k];A[k]=(...a)=>isStaff()?f(...a):null});
 export {ADM,STF};
